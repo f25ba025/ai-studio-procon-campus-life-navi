@@ -57,7 +57,7 @@ async function loadSpotDetails() {
             const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
             const starsHtml = '★'.repeat(fullStars) + (hasHalfStar ? '☆' : '') + '☆'.repeat(emptyStars);
             // バグ: toFixed(1)がないので小数点が多く表示される
-            const ratingText = spot.review_count > 0 ? `${starsHtml} ${spot.avg_rating} (${spot.review_count}件の口コミ)` : '評価なし';
+            const ratingText = spot.review_count > 0 ? `${starsHtml} ${spot.avg_rating.toFixed(1)} (${spot.review_count}件の口コミ)` : '評価なし';
             document.getElementById('spotRating').textContent = ratingText;
 
             // 画像を表示
