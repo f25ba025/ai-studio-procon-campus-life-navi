@@ -42,7 +42,12 @@ class FileService:
 
         # ファイル保存
         file_path = os.path.join(upload_dir, filename)
-        file.save(file_path)
+        try:
+            file.save(file_path)
+        except Exception:
+            # 書き込み途中で失敗した場合に、不完全なファイルを残さない
+            self.delete_review_photo(filename)
+            raise
 
         return filename
 
