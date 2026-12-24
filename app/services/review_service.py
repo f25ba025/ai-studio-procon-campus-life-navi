@@ -13,20 +13,7 @@ class ReviewService:
 
     def get_reviews_by_spot(self, spot_id):
         """施設の口コミを取得"""
-        # N+1クエリ問題
-        # 口コミを取得後、ループ内で各口コミのユーザー名を取得している
-        # 口コミが100件あれば、1回（口コミ取得）+ 100回（ユーザー名取得）= 101回のクエリ
-        from repositories.user_repository import UserRepository
-        user_repo = UserRepository()
-
-        reviews = self.review_repo.find_by_spot_id(spot_id)
-
-        # 各口コミにユーザー名を追加（N+1問題発生）
-        for review in reviews:
-            user = user_repo.find_by_id(review['user_id'])
-            review['user_name'] = user['name'] if user else '不明'
-
-        return reviews
+        return self.review_repo.find_by_spot_id(spot_id)
 
     def create_review(self, review_data):
         """口コミを作成（画像なし）"""
@@ -36,8 +23,9 @@ class ReviewService:
             if field not in review_data:
                 return {'success': False, 'error': f'{field}が指定されていません'}
 
-        # 文字数制限チェックがない（10万文字でも投稿可能）
-        # 本来は len(review_data['review_content']) > 1000 などでチェックすべき
+        # 口コミ内容の文字数を確認する（1000文字以内）
+        if len(review_data['review_content']) > 1000:
+            return {'success': False, 'error': '口コミは1000文字以内で入力してください'}
 
         # 重複チェック：既に口コミが存在する場合はエラー
         existing_review = self.review_repo.find_by_user_and_spot(
@@ -134,17 +122,18 @@ class ReviewService:
         if not review:
             return {'success': False, 'error': '口コミが見つかりません'}
 
-        # 権限チェックがコメントアウトされている（他人の口コミも削除可能）
-        # if review['user_id'] != int(user_id):
-        #     return {'success': False, 'error': '他のユーザーの口コミは削除できません'}
+        try:
+            requesting_user_id = int(user_id)
+        except (TypeError, ValueError):
+            return {'success': False, 'error': 'ユーザーIDが正しくありません'}
 
-        # 画像ファイルの削除処理が抜けている（ディスク容量を圧迫）
-        # 画像ファイルがあれば削除
-        # if review.get('photo_filename'):
-        #     self.file_service.delete_review_photo(review['photo_filename'])
+        if review['user_id'] != requesting_user_id:
+            return {'success': False, 'error': '他のユーザーの口コミは削除できません'}
 
         # 口コミ削除
         if self.review_repo.delete(review_id):
+            # 画像は元に戻せないため、口コミの削除が成功してから削除する
+            self.file_service.delete_review_photo(review['photo_filename'])
             return {
                 'success': True,
                 'message': '口コミを削除しました'

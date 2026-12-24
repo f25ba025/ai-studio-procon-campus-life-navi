@@ -3,6 +3,18 @@ let currentRating = 0;
 let currentSpotId = null;
 let currentUser = null;
 
+function escapeHtml(text) {
+    if (text == null) return '';
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return String(text).replace(/[&<>"']/g, character => map[character]);
+}
+
 // ローカルストレージからユーザー情報を取得
 function loadUserFromStorage() {
     const userData = localStorage.getItem('currentUser');
@@ -22,21 +34,19 @@ async function loadSpotDetails() {
         return;
     }
 
-    // ログアウト後も口コミ投稿フォームが表示される
-    // 本来はログイン状態を確認してフォーム表示を制御すべき
-    // loadUserFromStorage();
-    // if (isLoggedIn) {
-    //     document.getElementById('loginNotice').style.display = 'none';
-    //     document.getElementById('reviewForm').style.display = 'block';
-    //     if (currentUser) {
-    //         document.getElementById('reviewerName').value = currentUser.name;
-    //         document.getElementById('reviewerName').readOnly = true;
-    //     }
-    // }
-
-    // バグ: 常にフォームを表示してしまう
-    document.getElementById('loginNotice').style.display = 'none';
-    document.getElementById('reviewForm').style.display = 'block';
+   // ログイン状態を確認してフォーム表示を制御する
+    loadUserFromStorage();
+    if (isLoggedIn) {
+        document.getElementById('loginNotice').style.display = 'none';
+        document.getElementById('reviewForm').style.display = 'block';
+        if (currentUser) {
+            document.getElementById('reviewerName').value = currentUser.name;
+            document.getElementById('reviewerName').readOnly = true;
+        }
+    } else {
+        document.getElementById('loginNotice').style.display = 'block';
+        document.getElementById('reviewForm').style.display = 'none';
+    }
 
     try {
         // APIから施設データを取得
@@ -59,7 +69,7 @@ async function loadSpotDetails() {
             const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
             const starsHtml = '★'.repeat(fullStars) + (hasHalfStar ? '☆' : '') + '☆'.repeat(emptyStars);
             // バグ: toFixed(1)がないので小数点が多く表示される
-            const ratingText = spot.review_count > 0 ? `${starsHtml} ${spot.avg_rating} (${spot.review_count}件の口コミ)` : '評価なし';
+            const ratingText = spot.review_count > 0 ? `${starsHtml} ${spot.avg_rating.toFixed(1)} (${spot.review_count}件の口コミ)` : '評価なし';
             document.getElementById('spotRating').textContent = ratingText;
 
             // 画像を表示
@@ -145,7 +155,6 @@ async function loadReviews() {
                    </button>`
                 : '';
 
-            // XSS脆弱性（review_contentをエスケープせずにHTMLに挿入）
             const reviewHtml = `
                 <div class="review-item" data-review-id="${review.review_id}">
                     <div class="review-header">
@@ -153,7 +162,7 @@ async function loadReviews() {
                         <span class="review-date">${dateStr}</span>
                     </div>
                     <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
-                    <div class="review-text">${review.review_content}</div>
+                    <div class="review-text">${escapeHtml(review.review_content)}</div>
                     ${photoHtml}
                     ${deleteButtonHtml}
                 </div>
@@ -232,17 +241,17 @@ async function submitReview(event) {
     const photoInput = document.getElementById('reviewPhoto');
     const photo = photoInput.files[0];
 
-    // バグ: 星評価0のチェックがコメントアウトされている
-    // if (rating === '0') {
-    //     alert('評価を選択してください');
-    //     return;
-    // }
+     // 星評価が選択されているかチェックする
+    if (rating === '0') {
+        alert('評価を選択してください');
+        return;
+    }
 
-    // バグ: 口コミ内容の空チェックがコメントアウトされている
-    // if (!text.trim()) {
-    //     alert('口コミ内容を入力してください');
-    //     return;
-    // }
+        // 口コミ内容が空（空白のみを含む）でないかチェックする
+    if (!text.trim()) {
+        alert('口コミ内容を入力してください');
+        return;
+    }
 
     // 既存口コミの有無をチェック
     try {
@@ -367,12 +376,11 @@ function closeImageModal() {
     }
 }
 
-// バグ: Escキーでモーダルを閉じる機能がコメントアウトされている
-// document.addEventListener('keydown', (e) => {
-//     if (e.key === 'Escape') {
-//         closeImageModal();
-//     }
-// });
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        closeImageModal();
+    }
+});
 
 // ページ読み込み時に実行
 window.addEventListener('load', loadSpotDetails);

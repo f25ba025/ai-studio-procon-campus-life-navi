@@ -68,6 +68,28 @@ class EventRepository:
         finally:
             close_db(conn)
 
+    def find_by_month_and_area(self, month, area):
+        """月と棟の両方の条件で行事を取得"""
+        conn = get_db()
+        if not conn:
+            return []
+
+        try:
+            cursor = conn.cursor()
+            month_str = f'{int(month):02d}'
+            cursor.execute('''
+                SELECT * FROM events
+                WHERE substr(event_date, 6, 2) = ? AND area = ?
+                ORDER BY event_date
+            ''', (month_str, area))
+            events = [dict(row) for row in cursor.fetchall()]
+            return events
+        except Exception as e:
+            print(f"月別・棟別行事取得エラー: {e}")
+            return []
+        finally:
+            close_db(conn)
+
     def find_by_keyword(self, keyword):
         """キーワードで行事を検索（行事名、場所、説明から検索）"""
         conn = get_db()
@@ -76,15 +98,13 @@ class EventRepository:
 
         try:
             cursor = conn.cursor()
-            # SQLインジェクション脆弱性（文字列連結を使用）
-            query = f'''
+            cursor.execute('''
                 SELECT * FROM events
-                WHERE event_name LIKE '%{keyword}%'
-                   OR location LIKE '%{keyword}%'
-                   OR description LIKE '%{keyword}%'
+                WHERE event_name LIKE '%' || ? || '%'
+                   OR location LIKE '%' || ? || '%'
+                   OR description LIKE '%' || ? || '%'
                 ORDER BY event_date
-            '''
-            cursor.execute(query)
+            ''', (keyword, keyword, keyword))
             events = [dict(row) for row in cursor.fetchall()]
             return events
         except Exception as e:
