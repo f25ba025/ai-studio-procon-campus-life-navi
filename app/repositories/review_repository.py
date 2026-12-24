@@ -7,22 +7,20 @@ class ReviewRepository:
     """口コミテーブルへのデータアクセス"""
 
     def find_by_spot_id(self, spot_id):
-        """施設IDで口コミを取得"""
+        """施設IDで口コミを取得（投稿者名をuser_nameとして含む）"""
         conn = get_db()
         if not conn:
             return []
 
         try:
             cursor = conn.cursor()
-            # N+1クエリ問題
-            # JOINを使わずに口コミだけ取得している
-            # ユーザー名は後でservice層でループして取得することになり、N+1問題が発生する
-            # 本来は JOIN users ON r.user_id = u.user_id でユーザー名も一緒に取得すべき
+            # ユーザーが存在しない口コミも表示するため、LEFT JOINで結合する
             cursor.execute('''
-                SELECT *
-                FROM reviews
-                WHERE spot_id = ?
-                ORDER BY created_at DESC
+                SELECT r.*, COALESCE(u.name, '不明') AS user_name
+                FROM reviews r
+                LEFT JOIN users u ON r.user_id = u.user_id
+                WHERE r.spot_id = ?
+                ORDER BY r.created_at DESC
             ''', (spot_id,))
             reviews = [dict(row) for row in cursor.fetchall()]
             return reviews
