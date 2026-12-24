@@ -1,5 +1,5 @@
 let allEvents = [];
-let currentFilter = { type: 'all', value: 'all' };
+let currentFilter = { month: 'all', area: 'all' };
 
 // データベースから行事を読み込んで表示
 async function loadEventsFromDatabase() {
@@ -73,10 +73,36 @@ function displayEvents(events) {
     });
 }
 
+// 選択中の月と棟の両方の条件で行事を表示
+async function applyFilters() {
+    const { month, area } = currentFilter;
+
+    try {
+        let events;
+        if (month !== 'all' && area !== 'all') {
+            events = await apiClient.getEventsByMonthAndArea(month, area);
+        } else if (month !== 'all') {
+            events = await apiClient.getEventsByMonth(month);
+        } else if (area !== 'all') {
+            events = await apiClient.getEventsByArea(area);
+        } else {
+            events = await apiClient.getEvents();
+        }
+
+        // 取得中に条件が変わった場合は、古い結果を表示しない
+        if (month !== currentFilter.month || area !== currentFilter.area) {
+            return;
+        }
+        displayEvents(events);
+    } catch (error) {
+        console.error('フィルターエラー:', error);
+        alert('フィルター処理に失敗しました');
+    }
+}
+
 // 月別フィルタリング
 async function filterByMonth(month, clickedButton) {
     const monthButtons = document.querySelectorAll('#monthFilter .filter-btn');
-    const areaButtons = document.querySelectorAll('#areaFilter .filter-btn');
 
     // 月別フィルターのボタンをアクティブに
     monthButtons.forEach(btn => btn.classList.remove('active'));
@@ -84,30 +110,13 @@ async function filterByMonth(month, clickedButton) {
         clickedButton.classList.add('active');
     }
 
-    // バグ: 棟フィルターをリセットしているため、同時に使えない
-    areaButtons.forEach(btn => btn.classList.remove('active'));
-    areaButtons[0].classList.add('active');
-
-    currentFilter = { type: 'month', value: month };
-
-    try {
-        let events;
-        if (month === 'all') {
-            events = await apiClient.getEvents();
-        } else {
-            events = await apiClient.getEventsByMonth(month);
-        }
-        displayEvents(events);
-    } catch (error) {
-        console.error('月別フィルターエラー:', error);
-        alert('フィルター処理に失敗しました');
-    }
+    currentFilter.month = month;
+    await applyFilters();
 }
 
 // 棟別フィルタリング
 async function filterByArea(area, clickedButton) {
     const areaButtons = document.querySelectorAll('#areaFilter .filter-btn');
-    const monthButtons = document.querySelectorAll('#monthFilter .filter-btn');
 
     // 棟別フィルターのボタンをアクティブに
     areaButtons.forEach(btn => btn.classList.remove('active'));
@@ -115,24 +124,8 @@ async function filterByArea(area, clickedButton) {
         clickedButton.classList.add('active');
     }
 
-    // バグ: 月別フィルターをリセットしているため、同時に使えない
-    monthButtons.forEach(btn => btn.classList.remove('active'));
-    monthButtons[0].classList.add('active');
-
-    currentFilter = { type: 'area', value: area };
-
-    try {
-        let events;
-        if (area === 'all') {
-            events = await apiClient.getEvents();
-        } else {
-            events = await apiClient.getEventsByArea(area);
-        }
-        displayEvents(events);
-    } catch (error) {
-        console.error('棟別フィルターエラー:', error);
-        alert('フィルター処理に失敗しました');
-    }
+    currentFilter.area = area;
+    await applyFilters();
 }
 
 // 検索機能
@@ -165,7 +158,8 @@ function clearSearch() {
     searchInput.value = '';
     searchResultInfo.textContent = '';
 
-    // 全行事を再読み込み
+    // 絞り込み条件をリセットして全行事を再読み込み
+    currentFilter = { month: 'all', area: 'all' };
     loadEventsFromDatabase();
 
     // フィルターボタンをリセット
