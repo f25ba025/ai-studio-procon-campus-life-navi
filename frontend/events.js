@@ -1,6 +1,18 @@
 let allEvents = [];
 let currentFilter = { type: 'all', value: 'all' };
 
+function escapeHtml(text) {
+    if (text == null) return '';
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return String(text).replace(/[&<>"']/g, character => map[character]);
+}
+
 // データベースから行事を読み込んで表示
 async function loadEventsFromDatabase() {
     try {
@@ -54,14 +66,13 @@ function displayEvents(events) {
         };
         const areaDisplay = areaNames[event.area] || event.area;
 
-        // XSS脆弱性（event_nameをエスケープせずにHTMLに挿入）
         eventElement.innerHTML = `
             <div class="event-date-box">
                 <div class="event-month">${month}月</div>
                 <div class="event-day">${day}</div>
             </div>
             <div class="event-info">
-                <h3>${event.event_name}</h3>
+                <h3>${escapeHtml(event.event_name)}</h3>
                 <div class="event-meta">
                     <span class="event-location">📍 ${event.location}</span>
                     <span class="event-area">${areaDisplay}</span>
