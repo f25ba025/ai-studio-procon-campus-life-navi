@@ -59,8 +59,7 @@ function displayTopSpots(spots) {
     listElement.innerHTML = '';
 
     spots.forEach((spot, index) => {
-        const rank = index; // バグ: +1 していない
-        const medal = getMedal(rank);
+const rank = index + 1;        const medal = getMedal(rank);
 
         const item = document.createElement('li');
         item.className = 'ranking-item';
