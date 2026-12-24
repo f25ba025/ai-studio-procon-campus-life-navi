@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>施設詳細 - キャンパスライフNAVI</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="api-client.js"></script>
+    <style>
+        .breadcrumb {
+            padding: 15px 0;
+            background: #f5f5f5;
+        }
+
+        .breadcrumb ul {
+            list-style: none;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .breadcrumb li::after {
+            content: ">";
+            margin-left: 10px;
+            color: #999;
+        }
+
+        .breadcrumb li:last-child::after {
+            content: "";
+        }
+
+        .breadcrumb a {
+            color: #4a7c59;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .detail-container {
+            padding: 40px 0;
+        }
+
+        .detail-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .detail-title {
+            font-size: 2.5rem;
+            color: #2c5f2d;
+            margin-bottom: 20px;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .detail-image {
+            width: 100%;
+            min-height: 400px;
+            background: #ddd;
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            color: #999;
+            font-size: 1.2rem;
+            padding: 0;
+        }
+
+        .detail-info {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .info-table {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .info-table tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-table th {
+            text-align: left;
+            padding: 12px 0;
+            color: #666;
+            width: 120px;
+            font-weight: normal;
+        }
+
+        .info-table td {
+            padding: 12px 0;
+        }
+
+        .google-maps-link {
+            color: #4285f4;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .google-maps-link:hover {
+            text-decoration: underline;
+        }
+
+        .description-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .description-section h2 {
+            color: #2c5f2d;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .description-text {
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .review-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .review-section h2 {
+            color: #2c5f2d;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+
+        .review-form {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            border: 2px dashed #4a7c59;
+        }
+
+        .review-form h3 {
+            color: #2c5f2d;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .rating-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #ffd700;
+        }
+
+        .submit-btn {
+            padding: 12px 30px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #e55a2b;
+        }
+
+        .login-notice {
+            text-align: center;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 8px;
+            color: #856404;
+            margin-bottom: 30px;
+        }
+
+        .login-notice a {
+            color: #ff6b35;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .reviews-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .review-item {
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #4a7c59;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .reviewer-name {
+            font-weight: bold;
+            color: #2c5f2d;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .review-rating {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .review-text {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .detail-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">🏫 キャンパスライフNAVI</div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">ホーム</a></li>
+                        <li><a href="spots.html">施設</a></li>
+                        <li><a href="classrooms.html">教室</a></li>
+                        <li><a href="cafeteria.html">食堂</a></li>
+                        <li><a href="events.html">年間行事</a></li>
+                        <li><a href="map.html">校内マップ</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="index.html">ホーム</a></li>
+                <li><a href="spots.html">施設</a></li>
+                <li>図書室</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container detail-container">
+        <div class="detail-header">
+            <h1 class="detail-title" id="spotTitle">図書室</h1>
+            <div id="spotRating" style="color: #ffd700; font-size: 1.2rem; margin-top: 10px;"></div>
+        </div>
+
+        <div class="detail-info-grid">
+            <div class="detail-image" id="spotImage">図書室の画像</div>
+
+            <div class="detail-info">
+                <table class="info-table">
+                    <tr>
+                        <th>場所</th>
+                        <td id="spotAddress">3号館 2階</td>
+                    </tr>
+                    <tr>
+                        <th>行き方</th>
+                        <td id="spotAccess">正面玄関から3号館の階段で2階へ</td>
+                    </tr>
+                    <tr>
+                        <th>利用時間</th>
+                        <td id="spotHours">9:00-19:00（土曜は17:00まで）</td>
+                    </tr>
+                    <tr>
+                        <th>利用条件</th>
+                        <td id="spotPrice">在校生は無料（学生証が必要）</td>
+                    </tr>
+                    <tr>
+                        <th>校内の案内</th>
+                        <td>
+                            <a href="spots.html" target="_blank" class="google-maps-link" id="spotMapLink">
+                                📍 施設一覧で場所を確かめる
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="description-section">
+            <h2>概要</h2>
+            <div class="description-text" id="spotDescription">
+                <p>専門書と資格試験の問題集がそろう図書室です。閲覧席は私語禁止で、集中して学びたいときに向いています。</p>
+                <p>グループ用の学習スペースは予約制で、話し合いながら課題を進められます。</p>
+                <p>本の貸し出しは学生証で行います。探している本が見つからないときは、カウンターの司書に声をかけてください。</p>
+                <p>試験前は席が埋まりやすいので、午前中の利用がおすすめです。</p>
+            </div>
+        </div>
+
+        <div class="review-section">
+            <h2>口コミ</h2>
+
+            <div id="reviewFormArea">
+                <div class="login-notice" id="loginNotice">
+                    口コミを投稿するには<a href="#" onclick="handleLogin()">ログイン</a>が必要です
+                </div>
+
+                <div class="review-form" id="reviewForm" style="display: none;">
+                    <h3>口コミを投稿する</h3>
+                    <form onsubmit="submitReview(event)">
+                        <div class="form-group">
+                            <label for="reviewerName">お名前</label>
+                            <input type="text" id="reviewerName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>評価</label>
+                            <div class="rating-input">
+                                <div class="star-rating">
+                                    <span class="star" onclick="setRating(1)">★</span>
+                                    <span class="star" onclick="setRating(2)">★</span>
+                                    <span class="star" onclick="setRating(3)">★</span>
+                                    <span class="star" onclick="setRating(4)">★</span>
+                                    <span class="star" onclick="setRating(5)">★</span>
+                                </div>
+                                <input type="hidden" id="ratingValue" value="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reviewText">口コミ内容</label>
+                            <textarea id="reviewText" required placeholder="利用した感想を教えてください"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reviewPhoto">写真（任意）</label>
+                            <input type="file" id="reviewPhoto" accept="image/*">
+                            <small style="color: #666; display: block; margin-top: 5px;">JPG, PNG, GIF形式の画像を1枚添付できます（最大5MB）</small>
+                        </div>
+
+                        <button type="submit" class="submit-btn">投稿する</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="reviews-list">
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="reviewer-name">在校生A</span>
+                        <span class="review-date">2026年12月1日</span>
+                    </div>
+                    <div class="review-rating">★★★★★</div>
+                    <div class="review-text">
+                        資格試験の問題集が年度ごとにそろっていて助かります。閲覧席は静かで、試験前はいつもここで勉強しています。司書の方も親切です。
+                    </div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="reviewer-name">在校生B</span>
+                        <span class="review-date">2026年11月28日</span>
+                    </div>
+                    <div class="review-rating">★★★★☆</div>
+                    <div class="review-text">
+                        初めて利用しましたが、思っていたより本の種類が多かったです。グループ用の学習スペースも予約して使えました。ただ、試験前は席が埋まりやすいです。
+                    </div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="reviewer-name">卒業生C</span>
+                        <span class="review-date">2026年11月20日</span>
+                    </div>
+                    <div class="review-rating">★★★★★</div>
+                    <div class="review-text">
+                        在学中は毎日のように通いました。窓ぎわの席が明るくて気に入っていました。専門書をじっくり読める落ち着いた場所です。
+                    </div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="reviewer-name">テストユーザー</span>
+                        <span class="review-date">2026年11月15日</span>
+                    </div>
+                    <div class="review-rating">★★★★☆</div>
+                    <div class="review-text">
+                        授業でわからなかった所を調べるのに便利です。貸し出しの手続きも学生証だけで簡単でした。校内でいちばん集中できる場所だと思います。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>施設案内</h3>
+                    <ul>
+                        <li><a href="spots.html">施設</a></li>
+                        <li><a href="classrooms.html">教室案内</a></li>
+                        <li><a href="cafeteria.html">食堂・購買</a></li>
+                        <li><a href="clubs.html">サークル</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>校内の案内</h3>
+                    <ul>
+                        <li><a href="map.html">校内マップ</a></li>
+                        <li><a href="timetable.html">時間割</a></li>
+                        <li><a href="bicycle.html">駐輪場の使い方</a></li>
+                        <li><a href="floor.html">フロアガイド</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>お役立ち情報</h3>
+                    <ul>
+                        <li><a href="calendar.html">学年暦</a></li>
+                        <li><a href="emergency.html">緊急時の連絡先</a></li>
+                        <li><a href="wifi.html">校内Wi-Fi</a></li>
+                        <li><a href="credits.html">画像クレジット</a></li>
+                        <li><a href="contact.html">お問い合わせ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 ドット情報専門学校 キャンパスライフNAVI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="spot-detail.js"></script>
+</body>
+</html>

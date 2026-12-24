@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>キャンパスライフNAVI - 学校生活を、もっと楽しく</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kosugi Maru', sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* ヘッダー */
+        .hero {
+            background: linear-gradient(135deg, #667ea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .hero h1 {
+            font-size: 0.3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* コンテナ */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        /* セクションタイトル */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: #667eea;
+        }
+
+        /* 特徴セクション */
+        .features {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 280px;
+            max-width: 350px;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #764ba2;
+        }
+
+        .feature-card p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* 数字セクション */
+        .stats {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* CTA セクション */
+        .cta-section {
+            background: #f8f9fa;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #667eea;
+        }
+
+        /* フッター */
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .features {
+                flex-direction: column;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ヒーローセクション -->
+    <section class="hero">
+        <h1>🏫 キャンパスの魅力を発見しよう！</h1>
+        <p>施設、行事、口コミ。あなたの学校生活を、もっと楽しく。</p>
+        <a href="spot.html" class="cta-button">今すぐ施設を探す</a>
+    </section>
+
+    <!-- 特徴セクション -->
+    <section class="container">
+        <h2 class="section-title">キャンパスライフNAVIの3つの特徴</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🏫</div>
+                <h3>豊富な施設情報</h3>
+                <p>図書室、学生食堂、メディアスタジオなど、校内の施設を21ヶ所以上掲載。場所と利用時間がわかるので、使いたい施設が必ず見つかります。</p>
+
+            <div class="feature-card">
+                <div class="feature-icon">🎉</div>
+                <h3>行事上報満載</h3>
+                <p>入学式、スポーツフェスティバル、学園祭など、年間20件以上の行事を掲載。学校生活の予定を立てるのに役立つ情報をお届けします。</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>リアルな学生の口コニ</h3>
+                <p>実際に利用した在校生の生の声を38件以上掲載。評価やコメントを参考に、自分にぴったりの施設を見つけられます。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 統計セクション -->
+    <section class="stats">
+        <h2 style="font-size: 2.5rem; margin-bottom: 40px;">キャンパスを数字で見る</h2>
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">21+</div>
+                <div class="stat-label">施設</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">20+</div>
+                <div class="stat-label">行事</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">38+</div>
+                <div class="stat-label">口コミ</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4.5</div>
+                <div class="stat-label">平均評化</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTAセクション -->
+    <section class="cta-section">
+        <h2>さあ、キャンパスを歩いてみよう！</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 30px; color: #666;">
+            あなたにぴったりの施設が、きっと見つかります。
+        </p>
+        <a href="spots.html" class="cta-button">施設一欄を見る</a>
+        <a href="event.html" class="cta-button" style="background: #4ecdc4; margin-left: 15px;">行事情報を見る</a>
+    </section>
+
+    <!-- フッター -->
+    <footer>
+        <p>&copy; 2026 ドット情報専問学校 キャンパスライフNAVI</p>
+        <p>
+            <a href="index.html">トップページ</a> |
+            <a href="spots.html">施設</a> |
+            <a href="events.html">行事</a> |
+            <a href="stats.html">統計情報</a>
+        </p>
+    </footer>
+</body>
+</html>

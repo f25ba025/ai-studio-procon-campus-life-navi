@@ -1,0 +1,36 @@
+# Python関連
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# データベースファイル
+*.db
+*.db-journal
+data/
+
+# 環境変数
+.env
+.env.local
+
+# IDE関連
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS関連
+.DS_Store
+Thumbs.db
+
+# ログ
+*.log
+
+# 口コミに付けて投稿された写真（アプリが review_<口コミのID>.<拡張子> の名前で保存する）
+# なぜ: このフォルダはコンテナにマウントしているので、動作確認やテストで投稿した写真がリポジトリの中に残り、
+# 気づかずにコミットされてしまう。見本の sample-photo-1.png は名前が違うので対象にならない
+frontend/assets/images/reviews/review_*
