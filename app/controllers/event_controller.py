@@ -28,7 +28,10 @@ def get_events():
         if month_int < 1 or month_int > 12:
             return jsonify({'error': '月は1〜12の範囲で指定してください'}), 400
 
-        events = event_service.get_events_by_month(month)
+        if area:
+            events = event_service.get_events_by_month_and_area(month, area)
+        else:
+            events = event_service.get_events_by_month(month)
     elif area:
         events = event_service.get_events_by_area(area)
     else:

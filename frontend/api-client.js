@@ -179,6 +179,18 @@ class APIClient {
         }
     }
 
+    // 月と棟の両方の条件で行事を取得
+    async getEventsByMonthAndArea(month, area) {
+        try {
+            const response = await fetch(`${this.baseURL}/events?month=${month}&area=${area}`);
+            if (!response.ok) throw new Error('行事の取得に失敗しました');
+            return await response.json();
+        } catch (error) {
+            console.error('エラー:', error);
+            return [];
+        }
+    }
+
     // 行事を検索
     async searchEvents(keyword) {
         try {

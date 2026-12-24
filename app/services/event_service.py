@@ -21,6 +21,10 @@ class EventService:
         """棟別で行事を取得"""
         return self.event_repo.find_by_area(area)
 
+    def get_events_by_month_and_area(self, month, area):
+        """月と棟の両方の条件で行事を取得"""
+        return self.event_repo.find_by_month_and_area(month, area)
+
     def search_events(self, keyword):
         """キーワードで行事を検索"""
         return self.event_repo.find_by_keyword(keyword)
