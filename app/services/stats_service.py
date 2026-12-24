@@ -25,8 +25,12 @@ class StatsService:
                 'avg_rating_overall': 0
             }
 
-        # バグ: NULLチェックをせずにround()を実行するとエラーになる
-        summary['avg_rating_overall'] = round(summary['avg_rating_overall'], 1)
+         # 口コミが0件のとき平均評価はNULLになるので、確認してから丸める
+        if summary['avg_rating_overall'] is not None:
+            summary['avg_rating_overall'] = round(summary['avg_rating_overall'], 1)
+        else:
+            summary['avg_rating_overall'] = 0
+
         return summary
 
     def get_spots_by_area(self, area_filter=None):
