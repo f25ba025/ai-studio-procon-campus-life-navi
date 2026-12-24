@@ -367,12 +367,11 @@ function closeImageModal() {
     }
 }
 
-// バグ: Escキーでモーダルを閉じる機能がコメントアウトされている
-// document.addEventListener('keydown', (e) => {
-//     if (e.key === 'Escape') {
-//         closeImageModal();
-//     }
-// });
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        closeImageModal();
+    }
+});
 
 // ページ読み込み時に実行
 window.addEventListener('load', loadSpotDetails);
