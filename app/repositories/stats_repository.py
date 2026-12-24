@@ -118,13 +118,12 @@ class StatsRepository:
 
         try:
             cursor = conn.cursor()
-            # バグ: GROUP BY に event_id も含めてしまい、正しく集計できない
             cursor.execute('''
                 SELECT
                     CAST(substr(event_date, 6, 2) AS INTEGER) as month,
                     COUNT(*) as count
                 FROM events
-                GROUP BY month, event_id
+                GROUP BY month
                 ORDER BY month
             ''')
             events = cursor.fetchall()
