@@ -230,11 +230,11 @@ async function submitReview(event) {
     const photoInput = document.getElementById('reviewPhoto');
     const photo = photoInput.files[0];
 
-    // バグ: 星評価0のチェックがコメントアウトされている
-    // if (rating === '0') {
-    //     alert('評価を選択してください');
-    //     return;
-    // }
+     // 星評価が選択されているかチェックする
+    if (rating === '0') {
+        alert('評価を選択してください');
+        return;
+    }
 
     // バグ: 口コミ内容の空チェックがコメントアウトされている
     // if (!text.trim()) {
