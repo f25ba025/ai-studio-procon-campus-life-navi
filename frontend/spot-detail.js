@@ -22,21 +22,19 @@ async function loadSpotDetails() {
         return;
     }
 
-    // ログアウト後も口コミ投稿フォームが表示される
-    // 本来はログイン状態を確認してフォーム表示を制御すべき
-    // loadUserFromStorage();
-    // if (isLoggedIn) {
-    //     document.getElementById('loginNotice').style.display = 'none';
-    //     document.getElementById('reviewForm').style.display = 'block';
-    //     if (currentUser) {
-    //         document.getElementById('reviewerName').value = currentUser.name;
-    //         document.getElementById('reviewerName').readOnly = true;
-    //     }
-    // }
-
-    // バグ: 常にフォームを表示してしまう
-    document.getElementById('loginNotice').style.display = 'none';
-    document.getElementById('reviewForm').style.display = 'block';
+   // ログイン状態を確認してフォーム表示を制御する
+    loadUserFromStorage();
+    if (isLoggedIn) {
+        document.getElementById('loginNotice').style.display = 'none';
+        document.getElementById('reviewForm').style.display = 'block';
+        if (currentUser) {
+            document.getElementById('reviewerName').value = currentUser.name;
+            document.getElementById('reviewerName').readOnly = true;
+        }
+    } else {
+        document.getElementById('loginNotice').style.display = 'block';
+        document.getElementById('reviewForm').style.display = 'none';
+    }
 
     try {
         // APIから施設データを取得
