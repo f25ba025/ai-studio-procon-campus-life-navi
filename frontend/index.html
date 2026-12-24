@@ -374,9 +374,14 @@
             const dateInput = document.getElementById(`visit-date-${spotId}`);
             const selectedDate = dateInput.value;
 
-            // 日付が選択されていないかチェックしていない
-            // 未来の日付かどうかをチェックしていない
-
+// 変更後
+            // 未来の日付は拒否する（'T00:00:00' を付けると現地時間の0時になる）
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (new Date(selectedDate + 'T00:00:00') > today) {
+                alert('未来の日付は選択できません');
+                return;
+            }
             if (selectedDate) {
                 // localStorageに保存
                 const checkinData = {
